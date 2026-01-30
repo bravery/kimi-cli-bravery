@@ -87,7 +87,7 @@ class SimpleCompaction:
 
         # drop unsupported parts if any (filter out content parts that may not
         # be supported by all LLM providers.
-        filtered_content = []
+        filtered_content: list[ContentPart] = []
         for part in compacted_msg.content:
             if not isinstance(
                 part, (ThinkPart, ToolCallPart, ImageURLPart, VideoURLPart, AudioURLPart)

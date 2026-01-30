@@ -115,14 +115,14 @@ def _collect_until_response(
             continue
         if not isinstance(msg, dict):
             continue
-        msg = cast(dict[str, object], msg)
+        msg: dict[str, object] = cast(dict[str, object], msg)
         msg_id = msg.get("id")
         if msg_id == response_id:
             return msg, events
         if msg.get("method") == "event":
-            params = msg.get("params")
+            params = cast(dict["str", object], msg.get("params"))
             if isinstance(params, dict):
-                events.append(params)
+                events.append(params)  # type: ignore
     raise AssertionError(f"Missing response for id {response_id!r}")
 
 
@@ -133,7 +133,7 @@ def _wire_has_text(events: list[dict[str, object]], text: str) -> bool:
         payload = event.get("payload", {})
         if not isinstance(payload, dict):
             continue
-        if payload.get("type") == "text" and text in str(payload.get("text", "")):
+        if payload.get("type") == "text" and text in str(payload.get("text", "")):  # type: ignore
             return True
     return False
 

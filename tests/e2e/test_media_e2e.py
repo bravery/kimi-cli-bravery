@@ -52,7 +52,7 @@ def _collect_until_response(
         if msg.get("method") == "event":
             params = msg.get("params")
             if isinstance(params, dict):
-                events.append(params)
+                events.append(params)  # type: ignore
     raise AssertionError(f"Missing response for id {response_id!r}")
 
 
