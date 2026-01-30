@@ -11,7 +11,15 @@ import kimi_cli.prompts as prompts
 from kimi_cli.llm import LLM
 from kimi_cli.soul.message import system
 from kimi_cli.utils.logging import logger
-from kimi_cli.wire.types import ContentPart, TextPart, ThinkPart, ToolCallPart, ImageURLPart, VideoURLPart, AudioURLPart
+from kimi_cli.wire.types import (
+    AudioURLPart,
+    ContentPart,
+    ImageURLPart,
+    TextPart,
+    ThinkPart,
+    ToolCallPart,
+    VideoURLPart,
+)
 
 
 @runtime_checkable
@@ -45,7 +53,8 @@ class SimpleCompaction:
     def __init__(self, max_preserved_messages: int = 2) -> None:
         """
         Args:
-            max_preserved_messages: The maximum number of recent user/assistant messages to preserve.
+            max_preserved_messages: The maximum number of recent user/assistant messages to
+                                 preserve..
         """
         self.max_preserved_messages = max_preserved_messages
 
@@ -76,26 +85,29 @@ class SimpleCompaction:
         ]
         compacted_msg = result.message
 
-        # drop unsupported parts if any (filter out content parts that may not be supported by all LLM providers)
+        # drop unsupported parts if any (filter out content parts that may not
+        # be supported by all LLM providers.
         filtered_content = []
         for part in compacted_msg.content:
-            if not isinstance(part, (ThinkPart, ToolCallPart, ImageURLPart, VideoURLPart, AudioURLPart)):
+            if not isinstance(
+                part, (ThinkPart, ToolCallPart, ImageURLPart, VideoURLPart, AudioURLPart)
+            ):
                 filtered_content.append(part)
         content.extend(filtered_content)
-        
+
         compacted_messages: list[Message] = [Message(role="user", content=content)]
         compacted_messages.extend(to_preserve)
         return compacted_messages
 
-
     class PrepareResult(NamedTuple):
         """Result of preparing messages for compaction."""
+
         compact_message: Message | None
         to_preserve: Sequence[Message]
 
-
     def prepare(self, messages: Sequence[Message]) -> PrepareResult:
-        """Prepare messages for compaction by filtering out recent messages and filtering content parts."""
+        """Prepare messages for compaction by filtering out recent messages and
+        filtering content parts."""
         if not messages or self.max_preserved_messages <= 0:
             return self.PrepareResult(compact_message=None, to_preserve=messages)
 
@@ -125,9 +137,12 @@ class SimpleCompaction:
             compact_message.content.append(
                 TextPart(text=f"## Message {i + 1}\nRole: {msg.role}\nContent:\n")
             )
-            # Filter out content parts that may not be supported by all LLM providers before adding them
+            # Filter out content parts that may not be supported by all LLM providers
+            # before adding them.
             for part in msg.content:
-                if not isinstance(part, (ThinkPart, ToolCallPart, ImageURLPart, VideoURLPart, AudioURLPart)):
+                if not isinstance(
+                    part, (ThinkPart, ToolCallPart, ImageURLPart, VideoURLPart, AudioURLPart)
+                ):
                     compact_message.content.append(part)
         compact_message.content.append(TextPart(text="\n" + prompts.COMPACT))
         return self.PrepareResult(compact_message=compact_message, to_preserve=to_preserve)
